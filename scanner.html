@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Scanner GitHub Pages</title>
+<style>
+  body { font-family: arial, sans-serif; padding: 20px; }
+  #video { width: 320px; height: 240px; background: #000; }
+  button { padding: 8px 12px; margin: 5px; }
+  #output { font-weight: bold; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<h2>QR Scanner — GitHub Pages Mode</h2>
+
+<button id="startBtn">Start Camera</button>
+<button id="stopBtn" disabled>Stop Camera</button>
+
+<br><br>
+<video id="video" playsinline></video>
+
+<p>Hasil scan: <span id="output">-</span></p>
+
+<!-- ZXing UMD version -->
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1/umd/index.min.js"></script>
+<script>
+const video = document.getElementById('video');
+const output = document.getElementById('output');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+
+let codeReader = null;
+
+startBtn.onclick = async () => {
+  try {
+    codeReader = new ZXing.BrowserMultiFormatReader();
+
+    // ambil kamera device pertama
+    const devices = await ZXing.BrowserCodeReader.listVideoInputDevices();
+    if(devices.length === 0) throw new Error("Tidak ada kamera ditemukan");
+    const selectedDeviceId = devices[0].deviceId;
+
+    // mulai scan live
+    codeReader.decodeFromVideoDevice(selectedDeviceId, 'video', (result, err) => {
+      if (result) {
+        output.textContent = result.text;
+      }
+      if (err && !(err instanceof ZXing.NotFoundException)) {
+        console.error(err);
+      }
+    });
+
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+
+  } catch (e) {
+    alert("Gagal buka kamera: " + e);
+    console.error(e);
+  }
+};
+
+stopBtn.onclick = () => {
+  if(codeReader) codeReader.reset();
+  video.srcObject = null;
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+};
+</script>
+
+</body>
+</html>
